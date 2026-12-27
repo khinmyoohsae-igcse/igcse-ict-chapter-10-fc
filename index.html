@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 10: Communication - 50 Interactive Flashcards</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      --card-bg: #ffffff;
+      --text-color: #2c3e50;
+      --primary: #4a6cf7;
+      --primary-hover: #3651d4;
+      --secondary: #8e44ad;
+      --secondary-hover: #732d91;
+      --accent: #e67e22;
+      --accent-hover: #d35400;
+      --badge-bg: #eef2ff;
+      --badge-text: #4a6cf7;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    .progress-wrapper {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      height: 10px;
+      background: #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      min-width: 160px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 2%;
+      transition: width 0.3s ease;
+    }
+
+    .counter {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e293b;
+    }
+
+    /* 3D Flip Card */
+    .scene {
+      width: 100%;
+      height: 360px;
+      perspective: 1200px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #ffffff 0%, #f0f4ff 100%);
+      border: 2px solid var(--primary);
+    }
+
+    .card-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    .side-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .card-content {
+      font-size: 1.32rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #1e293b;
+      max-width: 92%;
+      margin: auto 0;
+    }
+
+    .card-back .card-content {
+      font-size: 1.18rem;
+      color: #0f172a;
+    }
+
+    .hint-box {
+      font-size: 0.9rem;
+      color: #64748b;
+      background: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
+      max-width: 95%;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.8);
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+    }
+
+    .filter-btn.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+
+    .shortcuts {
+      font-size: 0.82rem;
+      color: #475569;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    kbd {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .scene { height: 340px; }
+      .card-content { font-size: 1.12rem; }
+      .card-back .card-content { font-size: 1.02rem; }
+      button { padding: 10px 14px; font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Chapter 10: Communication</h1>
+      <p>50 Interactive Flashcards — Flip, Shuffle, Filter, or Swap Front/Back Answers</p>
+    </header>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterCards('all', this)">All (50)</button>
+      <button class="filter-btn" onclick="filterCards('10.1 Email & Spam', this)">10.1 Email &amp; Spam</button>
+      <button class="filter-btn" onclick="filterCards('10.2 Internet & WWW', this)">10.2 Internet &amp; WWW</button>
+      <button class="filter-btn" onclick="filterCards('10.2.5 Protocols', this)">10.2.5 Protocols</button>
+      <button class="filter-btn" onclick="filterCards('10.2.7 Risks', this)">10.2.7 Internet Risks</button>
+    </div>
+
+    <div class="progress-wrapper">
+      <div class="counter">Card <span id="current-idx">1</span> of <span id="total-cards">50</span></div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="counter" id="mode-indicator">Front → Back</div>
+    </div>
+
+    <div class="scene" onclick="flipCard()">
+      <div class="card" id="flashcard">
+        <div class="card-face card-front">
+          <div class="card-header">
+            <span class="badge" id="front-badge">10.1 Email &amp; Spam</span>
+            <span class="side-label" id="front-label">Question / Term</span>
+          </div>
+          <div class="card-content" id="front-text">Loading...</div>
+          <div class="hint-box" id="hint-text">Hint: ...</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-header">
+            <span class="badge" id="back-badge">10.1 Email &amp; Spam</span>
+            <span class="side-label" id="back-label">Answer / Explanation</span>
+          </div>
+          <div class="card-content" id="back-text">Loading...</div>
+          <div class="hint-box" style="border-style: solid; border-color: #93c5fd; color: #1e40af;">Click card or press Space to flip back</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-outline" onclick="prevCard()">⬅️ Previous</button>
+      <button class="btn-primary" onclick="flipCard()">🔄 Flip Card</button>
+      <button class="btn-outline" onclick="nextCard()">Next ➡️</button>
+    </div>
+
+    <div class="controls">
+      <button class="btn-secondary" onclick="toggleSwap()">⇄ Swap Front &amp; Back</button>
+      <button class="btn-accent" onclick="shuffleCards()">🔀 Shuffle Deck</button>
+      <button class="btn-outline" onclick="toggleHint()" id="hint-toggle-btn">💡 Hide Hint</button>
+    </div>
+
+    <div class="shortcuts">
+      Keyboard shortcuts: <kbd>Space</kbd> Flip &nbsp;|&nbsp; <kbd>←</kbd> Previous &nbsp;|&nbsp; <kbd>→</kbd> Next &nbsp;|&nbsp; <kbd>S</kbd> Swap Q/A
+    </div>
+  </div>
+
+  <script>
+    const allFlashcards = [
+      // 10.1 Email & Spam (8 cards)
+      { cat: "10.1 Email & Spam", front: "Spam (10.1.2)", back: "Any unsolicited email sent over the internet, often to multiple recipients.", hint: "Can range from annoying to dangerous." },
+      { cat: "10.1 Email & Spam", front: "Why spam emails can be dangerous", back: "They can contain viruses or be part of a phishing scam.", hint: "Beyond just filling up your inbox." },
+      { cat: "10.1 Email & Spam", front: "Two ways to send very large files via email", back: "1. File compression (e.g., zip files)\n2. Uploading to a web file-transfer service and sending the download link in the email.", hint: "Shrink the file or share a link." },
+      { cat: "10.1 Email & Spam", front: "Are emails and attachments subject to copyright laws?", back: "Yes — forwarding, copying, or printing can breach copyright if the sender clearly marks it as confidential or copyrighted.", hint: "Determined by the email's content." },
+      { cat: "10.1 Email & Spam", front: "Where copyright statements usually appear in company emails", back: "In the email signature or footer when the address uses the company domain (e.g., A.N.User@company_name.com).", hint: "Organizations state their email policies clearly." },
+      { cat: "10.1 Email & Spam", front: "Correct format of an email address", back: "name@website.info (local-part followed by @ and domain name).", hint: "Only one @ symbol is allowed." },
+      { cat: "10.1 Email & Spam", front: "Why you should acknowledge website sources in your work", back: "To avoid plagiarism and because website information is subject to copyright.", hint: "Respecting the original creator." },
+      { cat: "10.1 Email & Spam", front: "Executable attachment types to avoid opening from unknown emails", back: "Files such as .exe, .bat, .com, and .php.", hint: "Can run malicious code directly on your device." },
+
+      // 10.2 Internet, WWW, ISP, URLs & Streaming (12 cards)
+      { cat: "10.2 Internet & WWW", front: "World Wide Web (WWW)", back: "A massive collection of multimedia web pages accessed over the internet using a web browser and HTTP(S).", hint: "Only a part of the internet, introduced in 1989." },
+      { cat: "10.2 Internet & WWW", front: "Key differences between the Internet and the WWW (Table 10.1)", back: "Internet: infrastructure for email, online chatting, TCP/IP.\nWWW: collection of HTML web pages using http(s) protocols.", hint: "Network vs. web pages." },
+      { cat: "10.2 Internet & WWW", front: "Internet Service Provider (ISP)", back: "A company that provides users with access to the internet (usually for a monthly fee) via broadband/fibre optic lines.", hint: "Gives you a user ID and password when you register." },
+      { cat: "10.2 Internet & WWW", front: "Uniform Resource Locator (URL)", back: "A text address typed into a web browser's address bar to access websites and retrieve files.", hint: "Format: protocol://website address/path/filename." },
+      { cat: "10.2 Internet & WWW", front: "Four parts of a URL's website address", back: "1. Domain host (www)\n2. Domain name\n3. Domain type (.com, .org, .net, .gov)\n4. Optional country code (.uk, .us, .de, .in, .cn).", hint: "From www to country code." },
+      { cat: "10.2 Internet & WWW", front: "What happens if the 'path' is omitted from a URL?", back: "The browser opens the root directory (homepage) of the website.", hint: "Default starting location." },
+      { cat: "10.2 Internet & WWW", front: "IP Address", back: "An Internet Protocol address that identifies the location of a device on a network, usually assigned by the ISP.", hint: "Required whenever a computer connects to the internet." },
+      { cat: "10.2 Internet & WWW", front: "Three items inside a data packet header", back: "1. Sender's IP address\n2. Receiver's IP address\n3. Sequence/identity number of the packet.", hint: "Allows packets to be reassembled in the right order." },
+      { cat: "10.2 Internet & WWW", front: "Media streaming vs. downloading", back: "Streaming plays video/audio continuously in real time without saving the entire file; downloading saves the full file to HDD/SSD first.", hint: "Real-time playback vs. local storage." },
+      { cat: "10.2 Internet & WWW", front: "Minimum stable internet speed recommended for HD video streaming", back: "At least 25 Mbits/second.", hint: "Needed for smooth HD playback." },
+      { cat: "10.2 Internet & WWW", front: "Purpose of buffering during media streaming", back: "Temporarily stores incoming data packets so video/audio plays smoothly without freezing.", hint: "Larger buffers reduce freezing." },
+      { cat: "10.2 Internet & WWW", front: "Term for moving between websites using a web browser", back: "Surfing or browsing.", hint: "Navigating from link to link." },
+
+      // 10.2.5 Internet Protocols (14 cards)
+      { cat: "10.2.5 Protocols", front: "Internet protocols (10.2.5)", back: "Sets of rules agreed by the 'sender' and 'recipient' when data is being transferred between devices.", hint: "Communication rules." },
+      { cat: "10.2.5 Protocols", front: "Hypertext Transfer Protocol (HTTP)", back: "A set of rules that must be obeyed when transferring website data across the internet.", hint: "Tells the browser to follow 'http rules'." },
+      { cat: "10.2.5 Protocols", front: "Default browser behaviour if 'http://' is omitted", back: "Most modern web browsers automatically default to HTTP.", hint: "You don't always have to type it." },
+      { cat: "10.2.5 Protocols", front: "What 'S' stands for in HTTPS", back: "Secure(d) — indicates SSL certification or encryption is applied.", hint: "Often shown with a padlock symbol." },
+      { cat: "10.2.5 Protocols", front: "Two browser indicators that SSL/HTTPS is active", back: "1. 'https://' at the start of the URL\n2. A small padlock symbol in the address/status bar.", hint: "Visual proof of a secure connection." },
+      { cat: "10.2.5 Protocols", front: "File Transfer Protocol (FTP)", back: "A network protocol specifically used for transferring files from one computer to another over the internet.", hint: "Similar to HTTP, but strictly for files." },
+      { cat: "10.2.5 Protocols", front: "Example format of an FTP URL", back: "ftp://username@ftp.example.gov/", hint: "Starts with ftp:// and may include a username." },
+      { cat: "10.2.5 Protocols", front: "Secure Sockets Layer (SSL)", back: "A protocol that allows data to be sent and received securely over the internet by encrypting it.", hint: "Designed to work with HTTP and FTP." },
+      { cat: "10.2.5 Protocols", front: "SSL certificate", back: "A digital certificate that binds an encryption key to an organisation's details and authenticates a website.", hint: "Issued by trusted Certificate Authorities (CAs) like VeriSign." },
+      { cat: "10.2.5 Protocols", front: "First step of an SSL handshake (Figure 8.12)", back: "The user's web browser sends a message to connect and requests that the web server identifies itself.", hint: "Server responds with its SSL certificate." },
+      { cat: "10.2.5 Protocols", front: "Final step of the SSL handshake before data transfer begins", back: "Once the browser authenticates the certificate, the server acknowledges it and encrypted two-way data transfer begins.", hint: "Only browser and server can read the data." },
+      { cat: "10.2.5 Protocols", front: "Common uses of SSL", back: "Online banking, online shopping, emails, cloud storage, VoIP video/audio chat, instant messaging, and social networking.", hint: "Any sensitive online communication." },
+      { cat: "10.2.5 Protocols", front: "Plain text vs. Cypher text (Ciphertext)", back: "Plain text is readable data before encryption; cypher text is unreadable encrypted data.", hint: "Converted using an encryption key." },
+      { cat: "10.2.5 Protocols", front: "What is required to turn cypher text back into plain text?", back: "A decryption key.", hint: "Without it, intercepted data is meaningless." },
+
+      // 10.2.7 Internet Risks & Security (16 cards)
+      { cat: "10.2.7 Risks", front: "Hacking", back: "Illegal or unauthorised access to a computer system, which can lead to data deletion, corruption, or identity theft.", hint: "Defended with firewalls and strong passwords." },
+      { cat: "10.2.7 Risks", front: "Phishing", back: "Sending legitimate-looking emails to trick recipients into clicking a link to a fake website or revealing personal data.", hint: "Often mimics banks or online stores." },
+      { cat: "10.2.7 Risks", front: "Smishing", back: "SMS phishing — fake mobile text messages containing links or phone numbers to steal personal/financial details.", hint: "Targets smartphones via text." },
+      { cat: "10.2.7 Risks", front: "Vishing", back: "Voicemail phishing — using voicemail messages to trick users into calling a number and giving away personal data.", hint: "Voice/phone variation of phishing." },
+      { cat: "10.2.7 Risks", front: "Pharming", back: "Malicious code installed on a user's computer or web server that redirects them to a fake website without their knowledge.", hint: "No user click is required, unlike phishing." },
+      { cat: "10.2.7 Risks", front: "Computer virus", back: "Program code that replicates itself to delete/corrupt files; needs an active host program or trigger event to run.", hint: "Restoring infected backups can reinstall it." },
+      { cat: "10.2.7 Risks", front: "Computer worm", back: "A stand-alone self-replicating program that spreads across whole networks without needing a host program or user action.", hint: "Example: the 'I love you' worm." },
+      { cat: "10.2.7 Risks", front: "Trojan horse", back: "Malicious program disguised as legitimate software (e.g., fake anti-virus) that tricks users into running it.", hint: "Firewalls often can't stop it because the user permits it." },
+      { cat: "10.2.7 Risks", front: "Spyware & Key logging software", back: "Software that secretly monitors computer activity/keystrokes and emails the captured data (passwords, card numbers) to attackers.", hint: "Some capture screen images at random intervals." },
+      { cat: "10.2.7 Risks", front: "How banks defend against key loggers", back: "Asking for random characters of a password (e.g., 3rd, 4th, 8th) or using mouse-clicked drop-down boxes.", hint: "Avoids typing the full password sequentially." },
+      { cat: "10.2.7 Risks", front: "Adware", back: "Software that floods a computer with unwanted pop-up ads and can hijack a browser's default search requests.", hint: "Often hard for anti-malware to remove." },
+      { cat: "10.2.7 Risks", front: "Ransomware", back: "Malware that encrypts a user's data and holds it hostage until a ransom is paid for the decryption key.", hint: "Locks access to the computer." },
+      { cat: "10.2.7 Risks", front: "Best defence against ransomware data loss", back: "Keeping regular backups of key files so you never have to pay the ransom.", hint: "Encryption is nearly impossible to reverse once executed." },
+      { cat: "10.2.7 Risks", front: "Firewall", back: "Hardware or software sitting between a computer and an external network that filters incoming and outgoing traffic.", hint: "Blocks unauthorised access." },
+      { cat: "10.2.7 Risks", front: "Three causes of card fraud", back: "1. Shoulder surfing (at ATMs/POS)\n2. Card cloning\n3. Key logging software.", hint: "Physical and digital theft." },
+      { cat: "10.2.7 Risks", front: "Misconception about internet policing (10.2.7)", back: "Thinking you cannot be prosecuted because the internet is not centrally policed — this is untrue; criminals can still be prosecuted.", hint: "Online illegal material carries legal penalties." }
+    ];
+
+    let deck = [...allFlashcards];
+    let currentIndex = 0;
+    let isSwapped = false;
+    let showHint = true;
+
+    const cardEl = document.getElementById('flashcard');
+    const frontText = document.getElementById('front-text');
+    const backText = document.getElementById('back-text');
+    const frontBadge = document.getElementById('front-badge');
+    const backBadge = document.getElementById('back-badge');
+    const frontLabel = document.getElementById('front-label');
+    const backLabel = document.getElementById('back-label');
+    const hintText = document.getElementById('hint-text');
+    const currentIdxEl = document.getElementById('current-idx');
+    const totalCardsEl = document.getElementById('total-cards');
+    const progressBar = document.getElementById('progress-bar');
+    const modeIndicator = document.getElementById('mode-indicator');
+    const hintToggleBtn = document.getElementById('hint-toggle-btn');
+
+    function renderCard() {
+      const item = deck[currentIndex];
+      cardEl.classList.remove('is-flipped');
+
+      frontBadge.textContent = item.cat;
+      backBadge.textContent = item.cat;
+
+      if (!isSwapped) {
+        frontLabel.textContent = "Question / Term";
+        backLabel.textContent = "Answer / Explanation";
+        frontText.textContent = item.front;
+        backText.textContent = item.back;
+        modeIndicator.textContent = "Front → Back";
+      } else {
+        frontLabel.textContent = "Answer / Explanation";
+        backLabel.textContent = "Question / Term";
+        frontText.textContent = item.back;
+        backText.textContent = item.front;
+        modeIndicator.textContent = "Back → Front (Swapped)";
+      }
+
+      hintText.textContent = `Hint: ${item.hint}`;
+      hintText.style.visibility = showHint ? 'visible' : 'hidden';
+
+      currentIdxEl.textContent = currentIndex + 1;
+      totalCardsEl.textContent = deck.length;
+      const pct = ((currentIndex + 1) / deck.length) * 100;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function flipCard() {
+      cardEl.classList.toggle('is-flipped');
+    }
+
+    function nextCard() {
+      if (currentIndex < deck.length - 1) {
+        currentIndex++;
+      } else {
+        currentIndex = 0;
+      }
+      renderCard();
+    }
+
+    function prevCard() {
+      if (currentIndex > 0) {
+        currentIndex--;
+      } else {
+        currentIndex = deck.length - 1;
+      }
+      renderCard();
+    }
+
+    function toggleSwap() {
+      isSwapped = !isSwapped;
+      renderCard();
+    }
+
+    function shuffleCards() {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      currentIndex = 0;
+      renderCard();
+    }
+
+    function toggleHint() {
+      showHint = !showHint;
+      hintToggleBtn.textContent = showHint ? "💡 Hide Hint" : "💡 Show Hint";
+      hintText.style.visibility = showHint ? 'visible' : 'hidden';
+    }
+
+    function filterCards(category, btnEl) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+
+      if (category === 'all') {
+        deck = [...allFlashcards];
+      } else {
+        deck = allFlashcards.filter(c => c.cat === category);
+      }
+      currentIndex = 0;
+      renderCard();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipCard();
+      } else if (e.code === 'ArrowRight') {
+        nextCard();
+      } else if (e.code === 'ArrowLeft') {
+        prevCard();
+      } else if (e.key === 's' || e.key === 'S') {
+        toggleSwap();
+      }
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
